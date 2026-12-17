@@ -1,0 +1,1224 @@
+/* ===== Шрифт Inter хранится на нашем сервере: обращений к Google Fonts нет ===== */
+@font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/inter-regular.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; font-display: swap; src: url('../fonts/inter-medium.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-style: normal; font-display: swap; src: url('../fonts/inter-semibold.woff') format('woff'); }
+@font-face { font-family: 'Inter'; font-weight: 800; font-style: normal; font-display: swap; src: url('../fonts/inter-extrabold.woff') format('woff'); }
+
+/* ===== Цвета взяты с фотографий барбершопа: кирпич, дерево, тёмные стены ===== */
+:root {
+  --ink: #14110f;        /* фон страницы */
+  --ink-2: #1d1916;      /* фон чередующихся секций */
+  --line: #332c26;       /* линии и рамки */
+  --bone: #f0eae0;       /* основной текст */
+  --bone-soft: #d9d2c7;  /* текст на главном экране */
+  --muted: #a89f93;      /* второстепенный текст */
+  --brick: #b5472f;      /* кнопки */
+  --brick-hover: #c9573d;
+  --wood: #d6a064;       /* цены и акценты */
+  --ok: #8fd19e;
+  --error: #ef8a7a;
+ 
+  --font-head: 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+ 
+  color-scheme: dark;
+}
+ 
+* { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+html { scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+ 
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+ 
+body {
+  font-family: var(--font-body);
+  background: var(--ink);
+  color: var(--bone);
+  line-height: 1.65;
+}
+ 
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+address { font-style: normal; }
+ 
+h1, h2, h3, .logo {
+  font-family: var(--font-head);
+  font-weight: 800;
+  line-height: 1.1;
+}
+ 
+.container { width: min(1100px, 92%); margin: 0 auto; }
+ 
+:focus-visible { outline: 2px solid var(--wood); outline-offset: 3px; }
+ 
+/* ===== Шапка ===== */
+.header {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(20, 17, 15, .96);
+  border-bottom: 1px solid var(--line);
+}
+.header__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; padding: 14px 0;
+}
+.logo { white-space: nowrap; }
+.logo__a {
+  display: inline-block;
+  height: .74em;      /* высота бритвы относительно букв */
+  width: auto;
+  margin: 0 .02em;
+  vertical-align: baseline;
+}
+.nav { display: flex; gap: 28px; }
+.nav a { color: var(--muted); transition: color .2s; }
+.nav a:hover { color: var(--bone); }
+ 
+/* Мобильное меню без JavaScript (чекбокс) */
+.menu-check { position: absolute; opacity: 0; pointer-events: none; }
+.burger {
+  display: none; width: 42px; height: 42px; cursor: pointer;
+  align-items: center; justify-content: center;
+}
+.burger span,
+.burger span::before,
+.burger span::after {
+  content: ''; display: block; width: 24px; height: 2px;
+  background: var(--bone); position: relative;
+  transition: transform .2s, top .2s, background .2s;
+}
+.burger span::before { position: absolute; top: -7px; }
+.burger span::after  { position: absolute; top: 7px; }
+.menu-check:focus-visible + .burger { outline: 2px solid var(--wood); }
+.menu-check:checked + .burger span { background: transparent; }
+.menu-check:checked + .burger span::before { top: 0; transform: rotate(45deg); }
+.menu-check:checked + .burger span::after  { top: 0; transform: rotate(-45deg); }
+ 
+/* ===== Кнопки ===== */
+.btn {
+  display: inline-block; cursor: pointer; border: 1px solid var(--brick);
+  background: var(--brick); color: var(--bone);
+  padding: 14px 28px; border-radius: 4px;
+  font: 600 16px/1.2 var(--font-body);
+  transition: background .2s, border-color .2s;
+}
+.btn:hover { background: var(--brick-hover); border-color: var(--brick-hover); }
+.btn--small { padding: 9px 18px; font-size: 14px; }
+.btn--ghost { background: transparent; border-color: var(--bone); }
+.btn--ghost:hover { background: rgba(240, 234, 224, .12); border-color: var(--bone); }
+ 
+/* ===== Главный экран ===== */
+.hero {
+  min-height: 82vh; display: flex; align-items: center;
+  background:
+    linear-gradient(90deg, rgba(20, 17, 15, .92) 0%, rgba(20, 17, 15, .7) 45%, rgba(20, 17, 15, .2) 100%),
+    url('../img/hero.jpg') center / cover no-repeat;
+}
+.hero__inner { padding: 80px 0; }
+/* На телефонах — облегчённая картинка (в 2,5 раза меньше по весу) */
+@media (max-width: 700px) {
+  .hero {
+    background:
+      linear-gradient(90deg, rgba(20, 17, 15, .92) 0%, rgba(20, 17, 15, .7) 45%, rgba(20, 17, 15, .2) 100%),
+      url('../img/hero-mobile.jpg') center / cover no-repeat;
+  }
+}
+.hero h1 { font-size: clamp(36px, 6.5vw, 76px); max-width: 12em; margin-bottom: 20px; }
+.hero__brand { text-transform: uppercase; }
+.nowrap { white-space: nowrap; }
+.hero p { max-width: 34em; color: var(--bone-soft); font-size: 18px; margin-bottom: 32px; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+ 
+/* ===== Секции ===== */
+.section { padding: 88px 0; }
+.section--alt { background: var(--ink-2); }
+.section h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 36px; }
+ 
+/* ===== Цены ===== */
+.prices { max-width: 760px; }
+.prices li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 20px;
+  padding: 20px 0; border-bottom: 1px solid var(--line);
+}
+.prices li:first-child { border-top: 1px solid var(--line); }
+.prices__name { font-size: 20px; font-weight: 600; }
+.prices__val { color: var(--wood); font-weight: 600; font-size: 20px; white-space: nowrap; }
+ 
+/* ===== Блок «картинка + текст» (О нас, Мастера) ===== */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.split img {
+  width: 100%; aspect-ratio: 4 / 3; max-height: 520px;
+  object-fit: cover; border-radius: 4px; background: var(--ink-2);
+}
+.split--reverse img { order: 2; }
+.split__text p { color: var(--muted); margin-bottom: 16px; max-width: 34em; }
+ 
+.checks li { padding-left: 26px; position: relative; margin: 8px 0; }
+.checks li::before {
+  content: ''; position: absolute; left: 0; top: .6em; width: 12px; height: 2px; background: var(--wood);
+}
+ 
+/* ===== Мастера (карточки) ===== */
+.masters__intro { color: var(--muted); max-width: 36em; margin: -12px 0 40px; }
+.team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 32px; align-items: start; }
+.mcard { display: flex; flex-direction: column; min-width: 0; }
+.mcard__photo {
+  position: relative; aspect-ratio: 4 / 5;
+  border: 1px solid var(--line); border-radius: 4px;
+  background: linear-gradient(160deg, #2b2521, var(--ink));
+}
+.mcard__photo img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; border-radius: 3px;
+}
+.mcard__ph {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font: 800 110px/1 var(--font-head); color: var(--line);
+}
+/* Круглая кнопка «Нажмите, чтобы записаться» поверх фото */
+.mcard__badge {
+  position: absolute; right: -14px; bottom: 20px; z-index: 2;
+  width: 120px; height: 120px; padding: 10px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  text-align: center; font-size: 12px; line-height: 1.15; color: var(--bone-soft);
+  background: radial-gradient(circle at 30% 25%, #2f2926, #14110f 75%);
+  border: 1px solid var(--line); box-shadow: 0 8px 20px rgba(0, 0, 0, .5);
+  transition: transform .2s, border-color .2s;
+}
+.mcard__badge:hover { transform: scale(1.05); border-color: var(--wood); }
+.mcard__badge svg { width: 28px; height: 28px; margin-bottom: 2px; color: var(--wood); }
+.mcard__badge b {
+  display: block; color: var(--wood);
+  font: 800 13px/1.1 var(--font-head); text-transform: uppercase; letter-spacing: .3px;
+}
+.master__name {
+  display: block; margin: 20px 0 2px;
+  font-size: 22px; text-transform: uppercase; letter-spacing: .5px;
+}
+.master__role { display: block; color: var(--muted); font-size: 15px; }
+.mcard__quote { margin: 14px 0 22px; font-style: italic; color: var(--bone-soft); }
+ 
+/* Раскрывающийся блок «Об Усмане» */
+.mcard__more { border-top: 1px solid rgba(240, 234, 224, .35); border-bottom: 1px solid rgba(240, 234, 224, .35); }
+.mcard__more summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 2px; cursor: pointer; list-style: none;
+  color: var(--muted); font-size: 15px; text-transform: uppercase; letter-spacing: .06em;
+}
+.mcard__more summary::-webkit-details-marker { display: none; }
+.mcard__more summary::after {
+  content: ''; flex: none; width: 9px; height: 9px;
+  border-right: 2px solid var(--bone); border-bottom: 2px solid var(--bone);
+  transform: rotate(45deg) translateY(-2px); transition: transform .2s;
+}
+.mcard__more[open] summary::after { transform: rotate(-135deg) translateY(-2px); }
+.mcard__more summary:hover { color: var(--bone); }
+.mcard__body { padding: 0 2px 18px; color: var(--muted); font-size: 15px; }
+.mcard__body p { margin-bottom: 10px; }
+.mcard__rating { color: var(--wood); font-weight: 600; }
+.mcard__reviews { color: var(--wood); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+ 
+/* ===== Галерея ===== */
+.gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.gallery figure { position: relative; overflow: hidden; border-radius: 4px; background: var(--ink); }
+.gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform .4s; }
+.gallery figure:hover img { transform: scale(1.04); }
+.gallery figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 14px;
+  background: linear-gradient(transparent, rgba(20, 17, 15, .85)); font-size: 15px;
+}
+ 
+/* ===== Контакты ===== */
+.contacts { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.contacts__info p { margin-bottom: 20px; }
+.contacts__info strong { display: block; color: var(--muted); font-weight: 500; font-size: 14px; margin-bottom: 2px; }
+.contacts__info a { color: var(--wood); font-size: 20px; font-weight: 600; }
+ 
+/* ===== Форма записи ===== */
+.form { display: flex; flex-direction: column; gap: 8px; }
+.form label { font-size: 14px; color: var(--muted); }
+.form input,
+.form select,
+.form textarea {
+  width: 100%; padding: 13px 14px; margin-bottom: 8px;
+  background: var(--ink-2); border: 1px solid var(--line); border-radius: 4px;
+  color: var(--bone); font: 16px var(--font-body);
+}
+.form textarea { resize: vertical; }
+.form input:focus,
+.form select:focus,
+.form textarea:focus { outline: 2px solid var(--wood); outline-offset: 0; }
+.form .btn { margin-top: 8px; }
+.form .btn[disabled] { opacity: .6; cursor: wait; }
+ 
+.form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form__row > div { display: flex; flex-direction: column; gap: 8px; }
+ 
+/* Ловушка для ботов: скрыта визуально, но остаётся в DOM */
+.form__trap {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: 0;
+  overflow: hidden; opacity: 0; pointer-events: none;
+}
+ 
+.form__msg { min-height: 1.5em; font-size: 15px; }
+.form__msg.is-ok { color: var(--ok); }
+.form__msg.is-error { color: var(--error); }
+ 
+/* ===== Подвал ===== */
+.footer { padding: 24px 0; text-align: center; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+ 
+/* ===== Адаптив ===== */
+@media (max-width: 800px) {
+  .burger { display: flex; margin-left: auto; }
+  .nav {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; gap: 0;
+    background: var(--ink); border-bottom: 1px solid var(--line);
+  }
+  .nav a { padding: 16px 4%; border-top: 1px solid var(--line); font-size: 17px; }
+  .menu-check:checked ~ .nav { display: flex; }
+ 
+  .section { padding: 60px 0; }
+  .split, .contacts { grid-template-columns: 1fr; gap: 28px; }
+  .split--reverse img { order: 0; }
+  .gallery { grid-template-columns: 1fr; }
+  .gallery img { aspect-ratio: 4 / 3; }
+  .hero { background-position: 70% center; }
+  .form__row { grid-template-columns: 1fr; }
+}
+ 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+ 
+/* ===== Кроссбраузерность: Safari, iOS, старые Chrome/Firefox ===== */
+html { background: var(--ink); -webkit-tap-highlight-color: transparent; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+ 
+/* Safari рисует поля по-своему: возвращаем единый вид */
+.form input[type="text"],
+.form input[type="tel"],
+.form select,
+.form textarea,
+.btn {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+.form select {
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a89f93' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+ 
+/* Поле даты в iOS Safari: высота и выравнивание как у остальных */
+.form input[type="date"] { min-height: 49px; }
+.form input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+ 
+/* iOS: правильная высота главного экрана при скрывающейся адресной строке */
+@supports (height: 100svh) {
+  .hero { min-height: 82svh; }
+}
+ 
+/* Safari до 15: aspect-ratio не поддерживается, задаём высоту запасным способом */
+@supports not (aspect-ratio: 1 / 1) {
+  .split img { height: 320px; }
+  .gallery img { height: 380px; }
+}
+ 
+/* ===== Карта ===== */
+.map { margin-top: 64px; }
+.map__title { font-size: clamp(22px, 3vw, 28px); margin-bottom: 20px; }
+.map__tabs { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.map__tab {
+  cursor: pointer; padding: 10px 18px; border-radius: 4px;
+  border: 1px solid var(--line); background: var(--ink-2); color: var(--bone);
+  font: 600 14px/1.2 var(--font-body);
+  -webkit-appearance: none; appearance: none;
+  transition: background .2s, border-color .2s;
+}
+.map__tab:hover { border-color: var(--bone); }
+.map__tab.is-active { background: var(--brick); border-color: var(--brick); }
+.map__frame {
+  height: clamp(320px, 48vw, 460px);
+  border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--ink-2);
+}
+.map__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.map__link { display: inline-block; margin-top: 14px; color: var(--wood); font-weight: 600; }
+.map__link:hover { text-decoration: underline; }
+ 
+/* ===== Мессенджеры ===== */
+.socials { margin-top: 28px; }
+.socials > strong { margin-bottom: 12px; }
+.socials__list { display: flex; flex-wrap: wrap; gap: 12px; }
+.contacts__info .socials__link {
+  display: flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--ink-2);
+  color: var(--bone); font-size: 16px;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.contacts__info .socials__link:hover { background: var(--brick); border-color: var(--brick); transform: translateY(-2px); }
+.socials__link svg { width: 24px; height: 24px; }
+ 
+/* ===== Вспомогательное ===== */
+/* Скрытое поле-ловушка для ботов: правило перебивает общий стиль полей формы и не даёт странице «ехать» вбок */
+.form { position: relative; }
+.form input.form__trap {
+  position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0;
+  opacity: 0; overflow: hidden; pointer-events: none;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.form__hint { margin: -2px 0 8px; color: var(--muted); font-size: 14px; }
+ 
+/* В секциях со светлым фоном поля и кнопки делаем темнее, чтобы они не сливались с фоном */
+.section--alt .form input,
+.section--alt .form select,
+.section--alt .form textarea { background-color: var(--ink); }
+.section--alt .map__frame,
+.section--alt .socials__link,
+.section--alt .map__tab:not(.is-active),
+.section--alt .chip:not(.is-active) { background-color: var(--ink); }
+ 
+/* ===== Отзывы ===== */
+.reviews { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: start; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.chip {
+  cursor: pointer; padding: 9px 16px; border-radius: 4px;
+  border: 1px solid var(--line); background: var(--ink-2); color: var(--bone);
+  font: 600 14px/1.2 var(--font-body);
+  -webkit-appearance: none; appearance: none;
+  transition: background .2s, border-color .2s;
+}
+.chip:hover { border-color: var(--bone); }
+.chip.is-active { background: var(--brick); border-color: var(--brick); }
+ 
+.review { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.review:first-child { border-top: 1px solid var(--line); }
+.review__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 6px; }
+.review__author { font-weight: 600; }
+.review__stars { color: var(--wood); letter-spacing: 2px; }
+.review__meta { color: var(--muted); font-size: 14px; }
+.review__text { color: var(--bone-soft); white-space: pre-line; overflow-wrap: anywhere; }
+.reviews__empty { padding: 20px 0; color: var(--muted); }
+ 
+.reviews__form h3 { margin-bottom: 16px; font-size: 22px; }
+.rating { border: 0; padding: 0; min-width: 0; }
+.rating legend { padding: 0; margin-bottom: 4px; font-size: 14px; color: var(--muted); }
+.stars { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; margin-bottom: 8px; }
+.form .stars input {
+  position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0;
+  opacity: 0; pointer-events: none;
+}
+.form .stars label { padding: 0 3px; font-size: 34px; line-height: 1.1; color: #4a4036; cursor: pointer; transition: color .15s; }
+.stars input:checked ~ label,
+.stars label:hover,
+.stars label:hover ~ label { color: var(--wood); }
+.stars input:focus-visible + label { outline: 2px solid var(--wood); border-radius: 4px; }
+ 
+/* ===== Адаптив: мастера, отзывы, меню ===== */
+@media (max-width: 1000px) and (min-width: 801px) {
+  .nav { gap: 16px; font-size: 15px; }
+}
+@media (max-width: 900px) {
+  .team { grid-template-columns: repeat(2, 1fr); }
+  .reviews { grid-template-columns: 1fr; gap: 36px; }
+}
+@media (max-width: 640px) {
+  .team { grid-template-columns: 1fr; max-width: 440px; margin: 0 auto; }
+  .mcard__badge { right: 12px; }
+}
+
+/* ===================================================================
+   Новые элементы: запись на несколько услуг, согласия, cookie, документы
+   =================================================================== */
+[hidden] { display: none !important; }
+
+.master__schedule { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* Услуги в форме записи */
+.svc-list { border: 1px solid var(--line); border-radius: 4px; background: var(--ink-2); margin-bottom: 8px; max-height: 320px; overflow: auto; }
+.svc-list__empty { padding: 14px; color: var(--muted); font-size: 15px; }
+.svc {
+  display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: center;
+  padding: 11px 14px; border-bottom: 1px solid var(--line); cursor: pointer;
+}
+.svc:last-child { border-bottom: 0; }
+.svc input { width: 18px; height: 18px; margin: 0; accent-color: var(--brick); }
+.form .svc input { padding: 0; margin: 0; }
+.svc__name { color: var(--bone); font-size: 15px; }
+.svc__meta { color: var(--wood); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.svc__dur { display: block; color: var(--muted); font-size: 12px; font-weight: 400; text-align: right; }
+.form__total { font-size: 15px; color: var(--bone); margin-bottom: 4px; }
+.form__total b { color: var(--wood); }
+.form__hint { font-size: 13px; color: var(--muted); margin-top: -4px; margin-bottom: 6px; }
+
+/* Галочка согласия */
+.check { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: 14px; color: var(--muted); cursor: pointer; margin: 4px 0; }
+.form .check input { width: 18px; height: 18px; margin: 2px 0 0; padding: 0; accent-color: var(--brick); }
+.check a, .legal-note a, .cookie a, .footer a { color: var(--wood); text-decoration: underline; text-underline-offset: 2px; }
+.legal-note { font-size: 13px; color: var(--muted); }
+
+/* Подтверждение записи */
+.booked { border: 1px solid var(--line); border-radius: 6px; padding: 24px; background: var(--ink-2); }
+.booked h3 { font-size: 22px; margin-bottom: 12px; }
+.booked dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 14px 0 18px; }
+.booked dt { color: var(--muted); font-size: 14px; }
+.booked dd { color: var(--bone); }
+.booked .btn { margin-top: 4px; }
+
+/* Ответ барбершопа на отзыв */
+.review__reply { margin-top: 10px; padding: 10px 14px; border-left: 2px solid var(--wood); color: var(--bone-soft); font-size: 15px; }
+.review__reply b { display: block; color: var(--wood); font-size: 13px; margin-bottom: 2px; }
+
+/* Карта: загружается только после согласия на cookie Яндекса */
+.map__placeholder {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
+  min-height: 300px; padding: 24px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 4px; color: var(--muted);
+}
+.map__placeholder p { max-width: 520px; font-size: 15px; }
+
+/* Баннер cookie */
+.cookie {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 50; margin: 0 auto; max-width: 820px;
+  display: grid; grid-template-columns: 1fr auto; gap: 16px 24px; align-items: center;
+  padding: 18px 22px; background: #221d19; color: var(--bone); border: 1px solid var(--line); border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45); font-size: 14px;
+}
+.cookie p { line-height: 1.5; }
+.cookie__actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.cookie .btn { padding: 10px 16px; font-size: 14px; }
+@media (max-width: 640px) { .cookie { grid-template-columns: 1fr; } .cookie__actions { justify-content: stretch; } .cookie .btn { flex: 1; } }
+
+/* Подвал со ссылками на документы */
+.footer__legal { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; margin-top: 6px; font-size: 13px; }
+.footer__links { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: center; margin-top: 8px; }
+.footer__links button { background: none; border: 0; color: var(--wood); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* Страницы документов */
+.legal { padding: 48px 0 72px; }
+.legal .container { max-width: 820px; }
+.legal h1 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 8px; }
+.legal h2 { font-size: 22px; margin: 32px 0 10px; }
+.legal p, .legal li { color: var(--bone-soft); margin-bottom: 10px; }
+.legal ul { list-style: disc; padding-left: 22px; }
+.legal ol { padding-left: 22px; }
+.legal .muted { color: var(--muted); font-size: 14px; }
+.legal table { width: 100%; border-collapse: collapse; margin: 10px 0 16px; font-size: 15px; }
+.legal th, .legal td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--bone-soft); }
+.legal th { color: var(--bone); font-weight: 600; }
+.legal__back { display: inline-block; margin-bottom: 24px; color: var(--wood); }
+.fill { background: rgba(214, 160, 100, .15); color: var(--wood); padding: 0 4px; border-radius: 2px; }
+.form__label { font-size: 14px; color: var(--muted); }
+.contacts__schedule { display: block; font-size: 15px; line-height: 1.6; color: var(--bone-soft); }
+.form select[disabled] { opacity: .7; }
+
+/* Онлайн-запись выключена: карточка «Запись по телефону» вместо формы */
+.booking-off { display: flex; flex-direction: column; gap: 12px; }
+.booking-off__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* =====================================================================
+   Оформление в стиле Apple (скилл apple-design):
+   — мгновенный отклик на нажатие (масштаб на :active, а не после клика);
+   — «пружинные» переходы без рывков (критически демпфированная пружина);
+   — полупрозрачные материалы (шапка, меню, cookie, значки на фото);
+   — типографика: отрицательная разрядка у крупных заголовков, у текста — около нуля;
+   — сгруппированные списки и скруглённые карточки;
+   — уважение к настройкам «уменьшить движение», «уменьшить прозрачность», «контраст».
+   ===================================================================== */
+:root {
+  --r-lg: 22px;   /* крупные поверхности: фото, карточки, карта */
+  --r-md: 14px;   /* поля ввода, списки */
+  --glass: rgba(24, 20, 17, .62);
+  --glass-strong: rgba(28, 23, 20, .78);
+  --hairline: rgba(240, 234, 224, .09);
+  /* Запасные кривые для старых браузеров */
+  --ease-spring: cubic-bezier(.2, .8, .2, 1);
+  --ease-bounce: cubic-bezier(.34, 1.3, .64, 1);
+}
+/* Кривые, повторяющие пружину Apple: затухание 1.0 (без отскока) и 0.8 (лёгкий отскок) */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, .057 4.6%, .208 9.8%, .424 16.1%, .626 23.1%, .78 30.4%, .883 38.1%, .945 46.4%, .978 55.6%, .993 66.4%, .999 80%, 1);
+    --ease-bounce: linear(0, .12 6%, .42 15%, .78 26%, .98 36%, 1.05 44%, 1.06 50%, 1.03 62%, 1.005 76%, 1);
+  }
+}
+
+/* ----- Типографика: разрядка зависит от размера ----- */
+body { font-size: 17px; line-height: 1.55; letter-spacing: -.003em; font-optical-sizing: auto; }
+h1, h2, h3, .logo { font-weight: 800; }
+.hero h1 { letter-spacing: -.035em; line-height: 1.02; }
+.hero__brand { display: block; }   /* название — отдельной строкой */
+.section h2, .legal h1 { letter-spacing: -.028em; line-height: 1.06; }
+h3 { letter-spacing: -.015em; }
+.hero p { font-size: 19px; line-height: 1.5; letter-spacing: -.008em; }
+.master__name { letter-spacing: .03em; }
+.legal-note, .form__hint, .cookie p { letter-spacing: .005em; }
+
+/* ----- Шапка: полупрозрачный материал, контент прокручивается под ней ----- */
+/* Материал рисуется псевдоэлементом: тогда у выпадающего меню внутри шапки тоже работает размытие */
+.header { background: transparent; border-bottom: 0; }
+.header::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: inset 0 -1px 0 var(--hairline);
+}
+.nav a { font-size: 14px; font-weight: 500; letter-spacing: -.005em; color: var(--bone-soft); opacity: .78; transition: opacity .2s; }
+.nav a:hover { color: var(--bone); opacity: 1; }
+
+/* ----- Кнопки: капсулы, реакция в момент нажатия ----- */
+.btn, .chip, .map__tab, .mcard__badge, .contacts__info .socials__link, .burger {
+  touch-action: manipulation;
+}
+.btn {
+  border-radius: 980px; padding: 14px 26px;
+  font-weight: 600; letter-spacing: -.01em;
+  transition: transform .45s var(--ease-spring), background-color .2s, border-color .2s, box-shadow .3s;
+}
+.btn:hover { box-shadow: 0 10px 28px rgba(181, 71, 47, .32); }
+.btn:active { transform: scale(.96); transition: transform .1s ease-out, background-color .2s; }
+.btn--small { padding: 9px 18px; }
+.btn--ghost {
+  border-color: rgba(240, 234, 224, .28); background: rgba(240, 234, 224, .07);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.btn--ghost:hover { background: rgba(240, 234, 224, .14); border-color: rgba(240, 234, 224, .45); box-shadow: none; }
+
+/* ----- Главный экран: заголовок и кнопки мягко появляются при загрузке ----- */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1, .hero p, .hero__actions { animation: rise .9s var(--ease-spring) both; }
+  .hero p { animation-delay: .08s; }
+  .hero__actions { animation-delay: .16s; }
+}
+
+/* ----- Секции ----- */
+.section { padding: 104px 0; }
+.section h2 { margin-bottom: 32px; }
+
+/* ----- Цены: сгруппированный список, как в настройках iPhone ----- */
+.prices {
+  background: var(--ink-2); border: 1px solid var(--hairline); border-radius: var(--r-lg);
+  padding: 4px 0; overflow: hidden;
+}
+.prices li { position: relative; padding: 18px 24px; border: 0; }
+.prices li:first-child { border-top: 0; }
+.prices li + li::before { content: ''; position: absolute; left: 24px; right: 0; top: 0; height: 1px; background: var(--line); }
+.prices__name { font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
+.prices__val { font-size: 18px; letter-spacing: -.01em; }
+
+/* ----- Фото и карточки: скруглённые поверхности с глубиной ----- */
+.split img { border-radius: var(--r-lg); box-shadow: 0 30px 60px rgba(0, 0, 0, .35); }
+.mcard__photo {
+  border: 1px solid var(--hairline); border-radius: var(--r-lg);
+  transition: transform .5s var(--ease-spring), box-shadow .5s var(--ease-spring);
+}
+.mcard__photo img { border-radius: calc(var(--r-lg) - 1px); }
+.mcard:hover .mcard__photo { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(0, 0, 0, .45); }
+
+/* Значок «записаться» на фото — круглый кусочек «стекла» */
+.mcard__badge {
+  background: rgba(20, 17, 15, .55);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(240, 234, 224, .16);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08);
+  color: var(--bone);
+  transition: transform .45s var(--ease-bounce), border-color .2s;
+}
+.mcard__badge:hover { transform: scale(1.05); border-color: rgba(214, 160, 100, .7); }
+.mcard__badge:active { transform: scale(.94); transition: transform .1s ease-out; }
+
+/* «Об Усмане»: стрелка и раскрытие на пружине */
+.mcard__more { border-top-color: var(--hairline); border-bottom-color: var(--hairline); }
+.mcard__more summary { font-size: 13px; letter-spacing: .08em; font-weight: 600; }
+.mcard__more summary::after { transition: transform .45s var(--ease-spring); }
+@supports (interpolate-size: allow-keywords) {
+  .mcard__more { interpolate-size: allow-keywords; }
+  .mcard__more::details-content {
+    height: 0; overflow: hidden;
+    transition: height .45s var(--ease-spring), content-visibility .45s allow-discrete;
+  }
+  .mcard__more[open]::details-content { height: auto; }
+}
+
+/* ----- Галерея ----- */
+.gallery { gap: 20px; }
+.gallery figure { border-radius: var(--r-lg); }
+.gallery img { transition: transform .8s var(--ease-spring); }
+.gallery figure:hover img { transform: scale(1.03); }
+.gallery figcaption { padding: 48px 20px 16px; font-weight: 500; letter-spacing: -.005em; }
+
+/* ----- Переключатели: капсулы ----- */
+.chip, .map__tab {
+  border-radius: 980px; padding: 9px 16px;
+  border-color: var(--hairline); background: rgba(240, 234, 224, .06);
+  transition: transform .35s var(--ease-spring), background-color .2s, border-color .2s;
+}
+.chip:hover, .map__tab:hover { border-color: rgba(240, 234, 224, .3); }
+.chip:active, .map__tab:active { transform: scale(.95); transition: transform .1s ease-out; }
+.section--alt .map__tab:not(.is-active), .section--alt .chip:not(.is-active) { background-color: rgba(240, 234, 224, .06); }
+
+/* ----- Поля ввода ----- */
+.form input, .form select, .form textarea, .svc-list {
+  border-radius: var(--r-md); border-color: var(--hairline);
+  transition: border-color .2s, box-shadow .25s;
+}
+.form input:focus, .form select:focus, .form textarea:focus {
+  outline: none; border-color: var(--wood); box-shadow: 0 0 0 4px rgba(214, 160, 100, .22);
+}
+.booked, .map__placeholder { border-radius: var(--r-lg); border-color: var(--hairline); }
+
+/* Карточка «Запись по телефону» (онлайн-запись выключена) */
+.booking-off {
+  padding: 28px; border-radius: var(--r-lg);
+  background: var(--ink); border: 1px solid var(--hairline);
+}
+.booking-off h3 { font-size: 24px; }
+.booking-off p { color: var(--bone-soft); }
+
+/* ----- Контакты, мессенджеры, карта ----- */
+.contacts__info a { letter-spacing: -.01em; }
+.contacts__info .socials__link {
+  border-color: var(--hairline);
+  transition: transform .4s var(--ease-bounce), background-color .2s, border-color .2s;
+}
+.contacts__info .socials__link:hover { transform: translateY(-2px); }
+.contacts__info .socials__link:active { transform: scale(.92); transition: transform .1s ease-out; }
+.map__frame { border-radius: var(--r-lg); border-color: var(--hairline); }
+
+/* ----- Баннер cookie: «стекло», которое материализуется ----- */
+.cookie {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(240, 234, 224, .1); border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+@keyframes materialize { from { opacity: 0; transform: translateY(12px) scale(.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .cookie:not([hidden]) { animation: materialize .6s var(--ease-spring) both; }
+}
+
+/* ----- Подвал ----- */
+.footer { border-top-color: var(--hairline); }
+
+/* ----- Плавное появление блоков при прокрутке (класс ставит site.js) ----- */
+.reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .9s var(--ease-spring); transition-delay: var(--d, 0ms); }
+.reveal.is-in { opacity: 1; transform: none; }
+
+/* ----- Мобильное меню: выезжающая «шторка» из шапки ----- */
+.burger span, .burger span::before, .burger span::after { transition: transform .45s var(--ease-spring), top .3s var(--ease-spring), background .2s; }
+@media (max-width: 800px) {
+  .nav {
+    display: flex; visibility: hidden; opacity: 0;
+    transform: translateY(-10px) scale(.98); transform-origin: top center;
+    background: rgba(22, 18, 16, .78);
+    -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+    border-bottom: 0; border-radius: 0 0 24px 24px; padding: 6px 0 14px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .5);
+    transition: opacity .2s ease, transform .45s var(--ease-spring), visibility 0s linear .45s;
+  }
+  .menu-check:checked ~ .nav {
+    visibility: visible; opacity: 1; transform: none;
+    transition: opacity .2s ease, transform .45s var(--ease-spring), visibility 0s;
+  }
+  .nav a {
+    border-top: 0; padding: 14px 6%;
+    font-size: 22px; font-weight: 700; letter-spacing: -.02em;
+    color: var(--bone); opacity: 1;
+  }
+  .nav a + a { box-shadow: inset 0 1px 0 var(--hairline); }
+  .nav a:active { background: rgba(240, 234, 224, .06); }
+  .section { padding: 72px 0; }
+  .prices li { padding: 16px 18px; }
+  .prices li + li::before { left: 18px; }
+  .prices__name, .prices__val { font-size: 17px; }
+  .hero p { font-size: 17px; }
+}
+
+/* ----- Доступность: настройки системы ----- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal { transform: none; transition: opacity .3s ease; }
+  .mcard:hover .mcard__photo { transform: none; }
+  .btn:active, .chip:active, .map__tab:active, .mcard__badge:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .header, .nav, .cookie, .mcard__badge, .btn--ghost {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .header::before { background: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav { background: var(--ink); }
+  .cookie { background: #221d19; }
+  .mcard__badge { background: #1d1916; }
+}
+@media (prefers-contrast: more) {
+  :root { --hairline: rgba(240, 234, 224, .35); }
+  .header::before { background: var(--ink); }
+}
+
+/* ----- Прозрачная «чёлка» (шапка) над главным экраном ----- */
+/* Главный экран заезжает под шапку; пока страница вверху — шапка прозрачная,
+   при прокрутке плавно появляется полупрозрачный материал. Высоту шапки задаёт site.js. */
+:root { --header-h: 69px; }
+.hero { margin-top: calc(-1 * var(--header-h)); padding-top: var(--header-h); }
+.hero {
+  background:
+    linear-gradient(180deg, rgba(20, 17, 15, .55) 0%, rgba(20, 17, 15, 0) 22%),
+    linear-gradient(90deg, rgba(20, 17, 15, .92) 0%, rgba(20, 17, 15, .7) 45%, rgba(20, 17, 15, .2) 100%),
+    url('../img/hero.jpg') center / cover no-repeat;
+}
+@media (max-width: 700px) {
+  .hero {
+    background:
+      linear-gradient(180deg, rgba(20, 17, 15, .55) 0%, rgba(20, 17, 15, 0) 22%),
+      linear-gradient(90deg, rgba(20, 17, 15, .92) 0%, rgba(20, 17, 15, .7) 45%, rgba(20, 17, 15, .2) 100%),
+      url('../img/hero-mobile.jpg') center / cover no-repeat;
+  }
+}
+@media (max-width: 800px) { .hero { background-position: center, center, 70% center; } }
+.header::before { transition: opacity .35s ease; }
+.header.is-top::before { opacity: 0; }
+.header.is-top:has(.menu-check:checked)::before { opacity: 1; }   /* меню открыто — нужна подложка */
+@media (min-width: 801px) { .header.is-top .nav a { opacity: .9; } }
+
+/* ----- Главный экран на всю высоту окна + стрелка «листать вниз» ----- */
+.hero { position: relative; min-height: 100vh; }
+@supports (height: 100svh) { .hero { min-height: 100svh; } }
+.hero__scroll {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  color: var(--bone-soft); border-radius: 50%; opacity: .8; transition: opacity .2s;
+}
+.hero__scroll:hover { opacity: 1; }
+.hero__scroll svg { width: 26px; height: 26px; }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero__scroll svg { animation: nudge 1.8s var(--ease-spring) infinite; }
+}
+
+/* ----- Уведомление о cookie: компактная «капсула» внизу ----- */
+.cookie {
+  left: 50%; right: auto; bottom: 20px; transform: translateX(-50%);
+  width: min(620px, calc(100% - 32px)); max-width: none; margin: 0;
+  grid-template-columns: 1fr auto; gap: 14px 18px;
+  padding: 14px 14px 14px 22px; border-radius: 22px; font-size: 14px;
+}
+.cookie p { color: var(--bone-soft); }
+.cookie a { white-space: nowrap; }
+.cookie .btn { padding: 10px 20px; }
+@keyframes materialize2 { from { opacity: 0; transform: translate(-50%, 12px) scale(.97); filter: blur(6px); } to { opacity: 1; transform: translate(-50%, 0); filter: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .cookie:not([hidden]) { animation: materialize2 .6s var(--ease-spring) both; }
+}
+@media (max-width: 640px) {
+  .cookie { grid-template-columns: 1fr auto; bottom: 12px; padding: 12px 12px 12px 18px; }
+  .cookie__actions { justify-content: flex-end; }
+  .cookie .btn { flex: none; }
+}
+
+/* Заглушка карты заполняет рамку целиком (раньше под ней оставалась пустая полоса) */
+.map__frame > .map__placeholder { height: 100%; min-height: 0; border: 0; border-radius: 0; }
+
+/* ----- Отзывы внутри карточки мастера ----- */
+.mcard__reviews-list .review { padding: 12px 0; font-size: 15px; }
+.mcard__reviews-list .review:first-child { border-top: 0; }
+.mcard__reviews-list .reviews__empty { padding: 6px 0; font-size: 15px; }
+.mcard__review-btn { margin-top: 12px; }
+
+/* ----- Окно «Оставить отзыв»: на компьютере — карточка по центру, на телефоне — шторка снизу ----- */
+.sheet {
+  width: min(520px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 48px);
+  margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  color: var(--bone); background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(240, 234, 224, .12); border-radius: 24px;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.sheet::backdrop { background: rgba(10, 8, 7, .55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.sheet .form { padding: 20px 24px 24px; }
+.sheet .form input, .sheet .form textarea { background-color: rgba(10, 8, 7, .55); }
+.sheet__head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 6px; }
+.sheet__head h3 { margin: 0; font-size: 22px; }
+.sheet__close {
+  flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(240, 234, 224, .1); color: var(--bone);
+  transition: transform .35s var(--ease-spring), background-color .2s; touch-action: manipulation;
+}
+.sheet__close svg { width: 18px; height: 18px; }
+.sheet__close:hover { background: rgba(240, 234, 224, .18); }
+.sheet__close:active { transform: scale(.9); transition: transform .1s ease-out; }
+html:has(.sheet[open]) { overflow: hidden; }   /* страница под окном не прокручивается */
+@keyframes sheet-in { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] { animation: sheet-in .5s var(--ease-spring) both; }
+}
+@media (max-width: 640px) {
+  .sheet {
+    width: 100%; max-height: 92dvh; margin: auto 0 0;
+    border-radius: 24px 24px 0 0; border-bottom: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet[open] { animation: sheet-up .5s var(--ease-spring) both; }
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sheet { background: #1d1916; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Без цитат под мастером: отступ перед «Отзывы» */
+.mcard__more { margin-top: 18px; }
+
+/* ----- Плавные переходы между блоками ----- */
+/* Главное фото внизу растворяется в фоне страницы, без резкой границы */
+.hero {
+  background:
+    linear-gradient(180deg, rgba(20, 17, 15, 0) 62%, rgba(20, 17, 15, .6) 82%, var(--ink) 100%),
+    linear-gradient(180deg, rgba(20, 17, 15, .55) 0%, rgba(20, 17, 15, 0) 22%),
+    linear-gradient(90deg, rgba(20, 17, 15, .92) 0%, rgba(20, 17, 15, .7) 45%, rgba(20, 17, 15, .2) 100%),
+    url('../img/hero.jpg') center / cover no-repeat;
+}
+@media (max-width: 700px) {
+  .hero {
+    background:
+      linear-gradient(180deg, rgba(20, 17, 15, 0) 58%, rgba(20, 17, 15, .6) 80%, var(--ink) 100%),
+      linear-gradient(180deg, rgba(20, 17, 15, .55) 0%, rgba(20, 17, 15, 0) 22%),
+      linear-gradient(90deg, rgba(20, 17, 15, .92) 0%, rgba(20, 17, 15, .7) 45%, rgba(20, 17, 15, .2) 100%),
+      url('../img/hero-mobile.jpg') center / cover no-repeat;
+  }
+}
+@media (max-width: 800px) { .hero { background-position: center, center, center, 70% center; } }
+/* Секции с другим оттенком фона перетекают друг в друга мягким градиентом */
+.section--alt {
+  background: linear-gradient(180deg, var(--ink) 0, var(--ink-2) 140px, var(--ink-2) calc(100% - 140px), var(--ink) 100%);
+}
+.section--alt + .section--alt { background: linear-gradient(180deg, var(--ink-2) 0, var(--ink-2) calc(100% - 140px), var(--ink) 100%); }
+
+/* Круглые кнопки на фото мастеров — только при включённой онлайн-записи (класс ставит site.js) */
+.mcard__badge { display: none; }
+.booking-on .mcard__badge { display: flex; }
+
+/* ----- Окно «Записаться»: позвонить / WhatsApp / Telegram ----- */
+.contacts--single { grid-template-columns: 1fr; }
+.contact-sheet { width: min(380px, calc(100% - 32px)); }
+.contact-sheet__body { padding: 18px 18px 20px; }
+.contact-sheet__hint { color: var(--bone-soft); font-size: 15px; line-height: 1.45; margin: 2px 0 14px; }
+.contact-action {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 14px; margin-top: 8px; border-radius: 16px;
+  background: rgba(240, 234, 224, .06); border: 1px solid var(--hairline); color: var(--bone);
+  transition: transform .35s var(--ease-spring), background-color .2s; touch-action: manipulation;
+}
+.contact-action:hover { background: rgba(240, 234, 224, .1); }
+.contact-action:active { transform: scale(.97); transition: transform .1s ease-out; }
+.contact-action__icon {
+  flex: none; width: 42px; height: 42px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(240, 234, 224, .1); color: var(--bone);
+}
+.contact-action__icon svg { width: 22px; height: 22px; }
+.contact-action--call { background: var(--brick); border-color: var(--brick); }
+.contact-action--call:hover { background: var(--brick-hover); }
+.contact-action--call .contact-action__icon { background: rgba(255, 255, 255, .16); }
+.contact-action__icon--wa { color: #5fd27a; }
+.contact-action__icon--tg { color: #5aa9e6; }
+.contact-action__text { display: flex; flex-direction: column; line-height: 1.25; }
+.contact-action__text b { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.contact-action__text small { font-size: 13px; color: var(--bone-soft); }
+.contact-action--call .contact-action__text small { color: rgba(240, 234, 224, .85); }
+/* На компьютере — всплывающая карточка под кнопкой «Записаться», растёт из её угла */
+@media (min-width: 641px) {
+  .contact-sheet {
+    position: fixed; margin: 0; inset: var(--cs-top, 80px) var(--cs-right, 24px) auto auto;
+    transform-origin: top right;
+  }
+  .contact-sheet::backdrop { background: rgba(10, 8, 7, .25); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  @keyframes pop-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-sheet[open] { animation: pop-in .4s var(--ease-spring) both; }
+  }
+}
+@media (max-width: 640px) { .contact-sheet { width: 100%; } .contact-sheet__body { padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); } }
+
+/* ----- Карта с нашего сервера (фрагменты OpenStreetMap в тёмной гамме) ----- */
+.map-static { position: relative; display: block; overflow: hidden; isolation: isolate; cursor: pointer; }
+.map-static__tiles {
+  position: absolute; left: calc(50% - var(--pin-x, 0px)); top: calc(50% - var(--pin-y, 0px));
+  display: grid; grid-template-columns: repeat(var(--cols, 7), 256px);
+  /* светлую карту переводим в тёмную гамму сайта */
+  filter: invert(.92) hue-rotate(180deg) saturate(.55) brightness(.92) contrast(.95);
+  transition: transform .8s var(--ease-spring), opacity .4s ease;
+}
+.map-static__tiles img { display: block; width: 256px; height: 256px; max-width: none; }
+.map-static:not(.is-ready) .map-static__tiles { opacity: 0; }
+.map-static:hover .map-static__tiles { transform: scale(1.02); }
+.map-static__pin {
+  position: absolute; left: 50%; top: 50%; z-index: 2; width: 34px; height: 46px;
+  transform: translate(-50%, -100%); color: var(--brick);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5));
+}
+.map-static:not(.is-ready) .map-static__pin { display: none; }
+.map-static__pin svg { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pin-drop { from { transform: translate(-50%, -160%); opacity: 0; } to { transform: translate(-50%, -100%); opacity: 1; } }
+  .map-static.is-ready .map-static__pin { animation: pin-drop .6s var(--ease-bounce) both; }
+}
+.map-static__empty {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; color: var(--muted); font-size: 15px;
+}
+.map-static__copy {
+  position: absolute; right: 8px; bottom: 6px; z-index: 2;
+  padding: 2px 8px; border-radius: 8px; font-size: 11px; color: var(--bone-soft);
+  background: rgba(20, 17, 15, .7);
+}
+
+/* =====================================================================
+   Контакты: «бенто»-сетка из карточек (телефон, часы, два барбершопа, мессенджеры)
+   ===================================================================== */
+.bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+.contacts__info.bento a { color: inherit; font-size: inherit; font-weight: inherit; }
+.bento__card {
+  position: relative; overflow: hidden; min-width: 0;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 26px; border-radius: 26px;
+  background: var(--ink); border: 1px solid var(--hairline);
+  transition: opacity .6s ease, transform .6s var(--ease-spring), box-shadow .5s var(--ease-spring), border-color .3s;
+}
+.bento__label { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* Телефон — главная карточка: кирпичный градиент, крупный номер */
+.bento__call {
+  grid-column: span 4; justify-content: space-between; min-height: 210px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(214, 160, 100, .35) 0%, rgba(214, 160, 100, 0) 55%),
+    linear-gradient(135deg, #b5472f 0%, #8e3523 100%);
+  border-color: rgba(255, 255, 255, .08);
+  box-shadow: 0 24px 50px rgba(181, 71, 47, .22);
+}
+.bento__call .bento__label { color: rgba(240, 234, 224, .75); }
+.bento__phone { font-size: clamp(30px, 4.2vw, 46px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; color: #fff; }
+.bento__cta { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: #fff; }
+.bento__cta > svg { width: 18px; height: 18px; transition: transform .4s var(--ease-spring); }
+.bento__cta-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .18); }
+.bento__cta-icon svg { width: 18px; height: 18px; }
+.bento__call:hover { transform: translateY(-3px); box-shadow: 0 30px 60px rgba(181, 71, 47, .32); }
+.bento__call:hover .bento__cta > svg { transform: translateX(4px); }
+.bento__call:active { transform: scale(.98); transition: transform .1s ease-out; }
+
+/* Часы работы и «Сейчас открыто» */
+.bento__hours { grid-column: span 2; justify-content: center; }
+.bento__big { font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; color: var(--bone); }
+.bento__sub { color: var(--bone-soft); font-size: 15px; }
+.status {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-top: 10px;
+  padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: rgba(143, 209, 158, .12); color: var(--ok);
+}
+.status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 rgba(143, 209, 158, .6); }
+.status.is-closed { background: rgba(239, 138, 122, .12); color: var(--error); }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(143, 209, 158, .55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(143, 209, 158, 0); } }
+  .status:not(.is-closed) i { animation: live 2s ease-out infinite; }
+}
+
+/* Карточки барбершопов: крупный номер-«водяной знак», кто работает, маршрут */
+.bento__branch { grid-column: span 3; gap: 8px; }
+.bento__branch:hover { border-color: rgba(214, 160, 100, .35); transform: translateY(-3px); box-shadow: 0 24px 48px rgba(0, 0, 0, .35); }
+.bento__num {
+  position: absolute; right: 18px; top: 6px; pointer-events: none;
+  font-size: 96px; font-weight: 800; letter-spacing: -.06em; line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px rgba(214, 160, 100, .28);
+}
+.bento__addr { font-size: 24px; letter-spacing: -.02em; line-height: 1.15; margin: 2px 0 6px; padding-right: 90px; }
+.bento__team { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.bento__team li {
+  padding: 6px 12px; border-radius: 999px; font-size: 14px; color: var(--bone-soft);
+  background: rgba(240, 234, 224, .06); border: 1px solid var(--hairline);
+}
+.bento__team b { color: var(--bone); font-weight: 600; margin-right: 4px; }
+.route { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; }
+.route__btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 6px; border-radius: 16px; text-align: center;
+  background: rgba(240, 234, 224, .06); border: 1px solid var(--hairline);
+  font-size: 13px !important; font-weight: 600 !important; color: var(--bone) !important;
+  transition: transform .35s var(--ease-spring), background-color .2s, border-color .2s;
+  touch-action: manipulation;
+}
+.route__btn svg { width: 24px; height: 24px; color: var(--wood); }
+.route__btn:hover { background: rgba(214, 160, 100, .12); border-color: rgba(214, 160, 100, .4); }
+.route__btn:active { transform: scale(.95); transition: transform .1s ease-out; }
+
+/* Мессенджеры */
+.bento__msg { grid-column: span 6; flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.bento__msg-title { display: block; font-size: 22px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; }
+.bento__msg-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.msg-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 20px 12px 14px; border-radius: 999px; font-weight: 600 !important;
+  border: 1px solid var(--hairline); background: rgba(240, 234, 224, .06);
+  transition: transform .35s var(--ease-spring), background-color .2s, border-color .2s;
+  touch-action: manipulation;
+}
+.msg-btn svg { width: 22px; height: 22px; }
+.msg-btn--wa svg { color: #5fd27a; }
+.msg-btn--tg svg { color: #5aa9e6; }
+.msg-btn--wa:hover { background: rgba(95, 210, 122, .12); border-color: rgba(95, 210, 122, .4); }
+.msg-btn--tg:hover { background: rgba(90, 169, 230, .12); border-color: rgba(90, 169, 230, .4); }
+.msg-btn:active { transform: scale(.95); transition: transform .1s ease-out; }
+
+/* Если рядом показана форма онлайн-записи — карточки в одну колонку */
+.contacts:not(.contacts--single) .bento > * { grid-column: span 6; }
+
+@media (max-width: 900px) {
+  .bento__call, .bento__hours, .bento__branch, .bento__msg { grid-column: span 6; }
+  .bento__call { min-height: 180px; }
+}
+@media (max-width: 640px) {
+  .bento { gap: 12px; }
+  .bento__card { padding: 22px; border-radius: 22px; }
+  .bento__num { font-size: 72px; }
+  .bento__addr { font-size: 21px; padding-right: 64px; }
+  .bento__msg-row { width: 100%; }
+  .msg-btn { flex: 1; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento__card:hover, .bento__call:hover { transform: none; }
+}
+
+/* =====================================================================
+   Рисунки со стены зала: усы, бритва, ножницы… — едва заметно на фоне
+   ===================================================================== */
+.section, .footer { position: relative; }
+.section > .container, .footer > .container { position: relative; z-index: 2; }
+/* Рисунки разбросаны по фону разделов «Услуги и цены» и «Работы»: бесшовный узор поверх фона, под текстом */
+#services::after, #gallery::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url(/img/decor/pattern.svg) 0 0 / 900px repeat;
+  opacity: .075;
+}
+#gallery::after { background-position: -170px -380px; }
+@media (max-width: 800px) {
+  #services::after, #gallery::after { background-size: 620px; opacity: .07; }
+}
+@media (prefers-contrast: more) { #services::after, #gallery::after { display: none; } }
+
+/* =====================================================================
+   Карманные часы, как в зале: показывают время в Барнауле
+   ===================================================================== */
+.bento__hours { justify-content: flex-end; min-height: 300px; }
+.watch-wrap { position: absolute; top: 14px; right: 22px; transform-origin: 50% 4px; }
+.watch { width: 116px; height: auto; display: block; overflow: visible; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .45)); }
+.watch__ring { fill: none; stroke: #6b5a4b; stroke-width: 3.5; }
+.watch__metal { fill: #5a4b3f; }
+.watch__case { fill: #2a221d; stroke: #75624f; stroke-width: 1.5; }
+.watch__bezel { fill: #171310; }
+.watch__face { fill: #ebe1cb; }
+.watch__ticks { stroke: #3a3029; stroke-width: 1; stroke-linecap: round; }
+.watch__nums text { font: 600 9.5px Georgia, 'Times New Roman', serif; fill: #2a221d; text-anchor: middle; }
+.watch__brand { font: 700 5px var(--font-body); letter-spacing: .12em; fill: #6f5f50; text-anchor: middle; }
+.watch__est { font: 600 4.2px var(--font-body); letter-spacing: .2em; fill: #8a7a69; text-anchor: middle; }
+.watch__hand { transform-origin: 60px 92px; transform: rotate(var(--deg, 0deg)); }
+.watch__hand--h path, .watch__hand--m path { fill: #1d1814; }
+.watch__hand--s path { stroke: var(--brick); stroke-width: 1.2; stroke-linecap: round; }
+.watch__pin { fill: var(--brick); stroke: #1d1814; stroke-width: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Секундная стрелка «щёлкает» с лёгкой пружиной, как механизм */
+  .watch.is-running .watch__hand--s { transition: transform .32s var(--ease-bounce); }
+  .watch.is-running .watch__hand--m, .watch.is-running .watch__hand--h { transition: transform .5s var(--ease-spring); }
+  /* Часы чуть качаются на кольце, когда блок появляется и при наведении */
+  @keyframes watch-swing { 0% { transform: rotate(7deg); } 30% { transform: rotate(-4.5deg); } 55% { transform: rotate(2.4deg); } 78% { transform: rotate(-1deg); } 100% { transform: rotate(0); } }
+  .bento__hours.is-in .watch-wrap { animation: watch-swing 1.8s ease-out .2s both; }
+  @keyframes watch-swing-hover { 0% { transform: rotate(0); } 20% { transform: rotate(5deg); } 45% { transform: rotate(-3deg); } 70% { transform: rotate(1.4deg); } 100% { transform: rotate(0); } }
+  .bento__hours:hover .watch-wrap { animation: watch-swing-hover 1.6s ease-out both; }
+}
+@media (max-width: 800px) {
+  .bento__hours { min-height: 0; padding-right: 150px; }
+  .watch-wrap { top: 50%; right: 18px; margin-top: -78px; }
+}
+@media (max-width: 370px) {
+  .bento__hours { padding-right: 22px; padding-top: 180px; }
+  .watch-wrap { top: 14px; margin-top: 0; }
+}
+
+/* Прайс прозрачный: сквозь него видны рисунки со стены */
+.prices { background: rgba(240, 234, 224, .025); border-color: rgba(240, 234, 224, .1); }
+.prices li + li::before { background: rgba(240, 234, 224, .09); }
+@media (prefers-contrast: more) { .prices { background: var(--ink-2); } }
+
+/* «Работы»: фото без пары в последнем ряду — по центру, того же размера */
+.gallery img { height: auto; }
+@media (min-width: 801px) {
+  .gallery figure:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 10px); }
+}
+
+/* «Как нас найти» — отдельный раздел */
+#map-section .map { margin-top: 0; }
+.map__route { margin: 16px 0 4px; }
+
+/* =====================================================================
+   «Работы» — карусель: свайп на телефоне, стрелки на компьютере
+   ===================================================================== */
+.carousel__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.carousel__nav { display: flex; gap: 10px; margin-bottom: 28px; }
+.carousel__btn {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  color: var(--bone); background: rgba(240, 234, 224, .08); border: 1px solid rgba(240, 234, 224, .16);
+  transition: background .2s ease, opacity .2s ease, transform .15s ease;
+}
+.carousel__btn svg { width: 20px; height: 20px; }
+.carousel__btn:hover:not(:disabled) { background: rgba(240, 234, 224, .16); }
+.carousel__btn:active:not(:disabled) { transform: scale(.94); }
+.carousel__btn:disabled { opacity: .3; cursor: default; }
+.gallery.gallery--carousel {
+  display: flex; gap: 20px; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; outline: none;
+}
+.gallery--carousel::-webkit-scrollbar { display: none; }
+.gallery--carousel:focus-visible { box-shadow: 0 0 0 2px var(--brick); border-radius: var(--r-lg); }
+.gallery--carousel figure, .gallery--carousel figure:last-child:nth-child(odd) {
+  flex: 0 0 calc((100% - 40px) / 3); width: auto; justify-self: auto; grid-column: auto;
+  scroll-snap-align: start;
+}
+.gallery--carousel img { aspect-ratio: 4 / 5; height: auto; }
+.carousel__dots { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+.carousel__dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 4px; background: rgba(240, 234, 224, .25); cursor: pointer; transition: width .3s var(--ease-spring), background .2s ease; }
+.carousel__dot.is-active { width: 22px; background: var(--bone); }
+@media (max-width: 1000px) {
+  .gallery--carousel figure, .gallery--carousel figure:last-child:nth-child(odd) { flex-basis: calc((100% - 20px) / 2); }
+}
+@media (max-width: 640px) {
+  /* на телефоне карточки во всю ширину экрана, следующая выглядывает справа — видно, что можно листать */
+  .gallery.gallery--carousel { gap: 12px; margin: 0 calc(-4% / .92); padding: 0 calc(4% / .92); scroll-padding: 0 calc(4% / .92); }
+  .gallery--carousel figure, .gallery--carousel figure:last-child:nth-child(odd) { flex-basis: 82%; }
+  .carousel__nav { display: none; }
+}
+
+/* «Мастера»: на узком экране карточки становятся каруселью */
+@media (max-width: 900px) {
+  .team {
+    display: flex; gap: 20px; max-width: none; margin: 0;
+    overflow-x: auto; overflow-y: hidden; align-items: flex-start;
+    scroll-snap-type: x mandatory; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .team::-webkit-scrollbar { display: none; }
+  .team > li { flex: 0 0 calc((100% - 20px) / 2); scroll-snap-align: start; }
+  /* карточки за краем экрана не прячем анимацией появления */
+  .team > li.reveal { opacity: 1; transform: none; }
+}
+@media (max-width: 640px) {
+  .team { gap: 12px; margin: 0 calc(-4% / .92); padding: 0 calc(4% / .92); scroll-padding: 0 calc(4% / .92); }
+  .team > li { flex-basis: 82%; }
+}
+.carousel__dots[hidden] { display: none; }

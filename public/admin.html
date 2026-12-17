@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e1a17">
+  <meta name="apple-mobile-web-app-title" content="BB Админка">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!-- Добавленная на экран «Домой» админка открывается как приложение — без строки браузера -->
+  <link rel="manifest" href="/admin.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Панель администратора — Black Boroda</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/css/admin.css?v=4">
+</head>
+<body>
+  <!-- Вход -->
+  <main class="login" id="login-view" hidden>
+    <form class="login__card" id="login-form" novalidate>
+      <div class="login__logo">BLACK BORODA</div>
+      <h1>Вход для сотрудников</h1>
+      <label for="login">Логин</label>
+      <input id="login" name="login" autocomplete="username" maxlength="32" required>
+      <label for="password">Пароль</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="200" required>
+      <button class="btn btn--primary" type="submit">Войти</button>
+      <p class="msg" id="login-msg" role="alert"></p>
+      <p class="hint">После 5 неудачных попыток вход блокируется на 15 минут. Не сообщайте пароль другим людям.</p>
+    </form>
+  </main>
+
+  <!-- Панель -->
+  <div class="app" id="app-view" hidden>
+    <aside class="side">
+      <div class="side__logo">BLACK BORODA</div>
+      <nav class="side__nav" id="nav"></nav>
+      <div class="side__me">
+        <div id="me-name"></div>
+        <div class="side__role" id="me-role"></div>
+        <div class="side__theme">
+          <div class="seg seg--theme" role="group" aria-label="Тема оформления">
+            <button type="button" data-theme-set="light">Светлая</button>
+            <button type="button" data-theme-set="dark">Тёмная</button>
+            <button type="button" data-theme-set="auto">Авто</button>
+          </div>
+        </div>
+        <button class="btn btn--link" type="button" id="logout">Выйти</button>
+      </div>
+    </aside>
+    <main class="main" id="main" tabindex="-1"></main>
+    <!-- Нижнее меню на телефоне -->
+    <nav class="tabbar" id="tabbar" aria-label="Разделы"></nav>
+    <!-- Кнопка «Новая запись» справа внизу (на телефоне) -->
+    <button class="fab" id="fab" type="button" aria-label="Новая запись" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+
+  <!-- «Ещё» на телефоне: остальные разделы и выход -->
+  <div class="more" id="more" hidden>
+    <div class="more__box" role="dialog" aria-modal="true" aria-label="Все разделы">
+      <div class="more__grab" aria-hidden="true"></div>
+      <div class="more__me"><b id="more-name"></b><span id="more-role"></span></div>
+      <div class="more__list" id="more-list"></div>
+      <div class="more__size">
+        <span>Тема</span>
+        <div class="seg seg--theme" role="group" aria-label="Тема оформления">
+          <button type="button" data-theme-set="light">Светлая</button>
+          <button type="button" data-theme-set="dark">Тёмная</button>
+          <button type="button" data-theme-set="auto">Авто</button>
+        </div>
+      </div>
+      <div class="more__size">
+        <span>Размер текста</span>
+        <div class="seg" id="text-size" role="group" aria-label="Размер текста">
+          <button type="button" data-z="1" aria-label="Обычный">А</button>
+          <button type="button" data-z="1.15" aria-label="Крупный">А</button>
+          <button type="button" data-z="1.3" aria-label="Очень крупный">А</button>
+        </div>
+      </div>
+      <button class="btn more__logout" type="button" id="more-logout">Выйти</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="sheet-grab-zone">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <h2 id="modal-title"></h2>
+      </div>
+      <div id="modal-body"></div>
+      <p class="msg" id="modal-msg" role="alert"></p>
+      <div class="modal__actions">
+        <button class="btn" type="button" id="modal-cancel">Отмена</button>
+        <button class="btn btn--primary" type="button" id="modal-ok">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/js/admin.js?v=4" defer></script>
+</body>
+</html>

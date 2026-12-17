@@ -1,0 +1,22 @@
+{
+  "name": "black-boroda",
+  "version": "2.0.0",
+  "description": "Сайт барбершопа Black Boroda: онлайн-запись, отзывы, панель администратора (Node.js + PostgreSQL)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "db:init": "node scripts/init-db.js",
+    "db:demo": "node scripts/init-db.js --demo",
+    "admin:create": "node scripts/create-admin.js",
+    "telegram:chats": "node scripts/telegram-chats.js",
+    "vk:chats": "node scripts/vk-chats.js",
+    "db:backup": "node scripts/backup-db.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pg": "^8.11.5"
+  }
+}

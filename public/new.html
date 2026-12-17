@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Black Boroda — мужская парикмахерская в Барнауле</title>
+  <meta name="description" content="Барбершоп Black Boroda в Барнауле: стрижки, борода, бритьё. Онлайн-запись к мастеру. Красноармейский пр., 94а и ул. Молодёжная, 28.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#060606">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Black Boroda">
+  <meta property="og:title" content="Black Boroda — мужская парикмахерская в Барнауле">
+  <meta property="og:description" content="Барбершоп Black Boroda в Барнауле: стрижки, борода, бритьё. Онлайн-запись к мастеру. Красноармейский пр., 94а и ул. Молодёжная, 28.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preload" as="image" href="/img/bb/hero.jpg">
+  <link rel="preload" href="/fonts/bb/dela-gothic-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bb/manrope-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/bb.css?v=18">
+  <script src="/js/bb-theme.js?v=18"></script>
+</head>
+<body>
+  <header class="hero" id="hero">
+    <div class="wrap">
+      <div class="bar">
+        <a class="wm wm--17" href="/" aria-label="Black Boroda, на главную" data-i18n-al="logoHome"><span class="wm__r">BL<img src="/img/bb/razor.png" alt="">CK</span><span>BORODA</span></a>
+        <div class="bar__r">
+          <div class="lang" id="lang">
+            <button type="button" class="lang__b" id="lang-b" aria-haspopup="true" aria-expanded="false" aria-label="Выбор языка" data-i18n-al="langLabel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span id="lang-code">RU</span></button>
+            <div class="lang__m" id="lang-m" hidden>
+              <button type="button" data-lang="ru" lang="ru" aria-current="true">Русский</button>
+              <button type="button" data-lang="en" lang="en" aria-current="false">English</button>
+              <button type="button" data-lang="tg" lang="tg" aria-current="false">Тоҷикӣ</button>
+              <button type="button" data-lang="uz" lang="uz" aria-current="false">Oʻzbekcha</button>
+            </div>
+          </div>
+          <button type="button" class="thm" id="theme" aria-label="Тёмная или светлая тема" data-i18n-al="themeLabel"><svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+        </div>
+      </div>
+
+      <h1 class="h1" id="h1">Мужской барбершоп <span class="dim">с онлайн-записью в</span> Барнауле</h1>
+
+      <div class="srch" role="search">
+        <label>
+          <span class="sr-only" data-i18n="search">Поиск</span>
+          <svg class="ic srch__i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="text" id="q" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Услуга или мастер" data-i18n-ph="searchPh" aria-controls="qres">
+        </label>
+        <button type="button" class="srch__x" id="q-x" aria-label="Очистить поиск" data-i18n-al="clearSearch" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="qres" id="qres" role="listbox" aria-label="Результаты поиска" data-i18n-al="searchResults" hidden></div>
+      </div>
+
+      <nav class="tabs noscroll" aria-label="Разделы" data-i18n-al="sections">
+        <div class="tabs__in" role="tablist">
+          <button type="button" class="tab" role="tab" data-tab="home" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 15l.6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6z"/></svg><span data-i18n="tabHome">Главная</span></button>
+          <button type="button" class="tab" role="tab" data-tab="addr" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg><span data-i18n="tabAddr">Адреса</span></button>
+          <button type="button" class="tab" role="tab" data-tab="masters" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-3.9 3.1-7 7-7s7 3.1 7 7M16 3.5a4 4 0 0 1 0 7.5M22 21c0-3-1.8-5.6-4.5-6.6"/></svg><span data-i18n="tabMasters">Мастера</span></button>
+          <button type="button" class="tab" role="tab" data-tab="works" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9.5h.01"/></svg><span data-i18n="tabWorks">Работы</span></button>
+          <button type="button" class="tab" role="tab" data-tab="reviews" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4l-5.6 2.9 1.1-6.2L3 9.7l6.2-.9z"/></svg><span data-i18n="tabReviews">Отзывы</span></button>
+          <button type="button" class="tab" role="tab" data-tab="map" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span data-i18n="tabMap">На карте</span></button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+    <!-- Главная -->
+    <div class="home" id="v-home">
+      <section class="sec">
+        <h2 class="h2"><span data-i18n="services">Услуги</span> <small id="svc-n"></small></h2>
+        <div class="tiles" id="home-svc"><p class="note" data-i18n="loading">Загружаем…</p></div>
+      </section>
+      <section class="sec">
+        <div class="sh"><h2 class="h2"><span data-i18n="tabAddr">Адреса</span> <small id="addr-n"></small></h2><button type="button" class="lnk" data-go="addr" data-i18n="showAll">Показать все</button></div>
+        <div class="agrid" id="home-addr"></div>
+      </section>
+      <section class="sec">
+        <div class="sh"><h2 class="h2"><span data-i18n="tabMasters">Мастера</span> <small id="mst-n"></small></h2><button type="button" class="lnk" data-go="masters" data-i18n="showAll">Показать все</button></div>
+        <div class="mrow" id="home-mst"></div>
+      </section>
+      <section class="sec sec--about">
+        <h2 class="h2" data-i18n="aboutH">Онлайн-запись в Black Boroda</h2>
+        <p class="p" data-i18n="aboutP">Black Boroda открылась в сентябре 2021 года. Здесь можно спокойно подстричься, привести в порядок бороду и поговорить с мастером. Работаем с проверенной косметикой и обрабатываем инструмент после каждого клиента. Выбирайте адрес и мастера, смотрите свободное время и записывайтесь без звонка.</p>
+      </section>
+    </div>
+
+    <!-- Адреса -->
+    <section class="view" id="v-addr" hidden>
+      <h2 class="h2 h2--top"><span data-i18n="ourAddr">Наши адреса</span> <small id="addr-n2"></small></h2>
+      <div class="agrid agrid--list" id="addr-list"></div>
+    </section>
+
+    <!-- Страница адреса -->
+    <div id="v-page" hidden></div>
+
+    <!-- Мастера -->
+    <section class="view" id="v-masters" hidden>
+      <h2 class="h2"><span data-i18n="tabMasters">Мастера</span> <small id="mst-n2"></small></h2>
+      <div class="mrow" id="mst-list"></div>
+    </section>
+
+    <!-- Работы -->
+    <section class="view" id="v-works" hidden>
+      <h2 class="h2 h2--big" data-i18n="tabWorks">Работы</h2>
+      <div class="works" id="works"></div>
+    </section>
+
+    <!-- Отзывы -->
+    <section class="view" id="v-reviews" hidden>
+      <div class="rvh"><h2 class="h2 h2--big" data-i18n="reviewsH">Оценки и отзывы</h2><button type="button" class="gbtn gbtn--46" id="rv-open" data-i18n="leaveReview">Оставить отзыв</button></div>
+      <div id="rv-box"><p class="note" data-i18n="loadingReviews">Загружаем отзывы…</p></div>
+    </section>
+
+    <!-- Карта -->
+    <section class="view" id="v-map" hidden>
+      <h2 class="h2" data-i18n="mapH">На карте</h2>
+      <div class="mapc" id="mapc">
+        <div class="mapi" id="mapi">
+          <div class="mapw" id="mapw">
+            <img class="m-city" src="/img/bb/map-city.jpg" alt="Карта Барнаула с адресами Black Boroda" data-i18n-alt="mapAlt" draggable="false" decoding="async" loading="lazy">
+            <img class="m-det" src="/img/bb/map-center.jpg" alt="" draggable="false" decoding="async" loading="lazy">
+            <div id="pins"></div>
+          </div>
+        </div>
+        <span class="map__chip" id="map-chip">Адреса</span>
+        <div class="map__z"><button type="button" id="map-in" aria-label="Приблизить" data-i18n-al="zoomIn">+</button><span></span><button type="button" id="map-out" aria-label="Отдалить" data-i18n-al="zoomOut">−</button></div>
+        <span class="map__c" data-i18n="osm">© участники OpenStreetMap</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <div class="foot__a">
+        <span class="wm wm--22" aria-label="Black Boroda"><span class="wm__r">BL<img src="/img/bb/razor.png" alt="">CK</span><span>BORODA</span></span>
+        <p data-i18n="footP">Мужская парикмахерская в Барнауле: выбирайте мастера и записывайтесь онлайн за минуту.</p>
+      </div>
+      <div class="foot__b">
+        <span class="foot__h" data-i18n="footInfo">Информация</span>
+        <a href="tel:+79293774140">8 929 377-41-40</a>
+        <a href="/privacy" data-i18n="privacy">Политика конфиденциальности</a>
+        <a href="/consent" data-i18n="consentDoc">Согласие на обработку данных</a>
+      </div>
+    </div>
+    <div class="wrap foot__c"><span>© 2026 Black Boroda</span><span class="foot__legal" id="foot-legal" hidden></span></div>
+  </footer>
+
+  <div class="stick" id="stick"><button type="button" class="fbtn" id="stick-b" data-i18n="book">Записаться</button></div>
+
+  <noscript><p class="wrap note">Для онлайн-записи включите JavaScript или позвоните: +7 (929) 377-41-40.</p></noscript>
+  <div id="overlays"></div>
+  <script src="/js/bb-i18n.js?v=18" defer></script>
+  <script src="/js/bb.js?v=18" defer></script>
+</body>
+</html>
