@@ -34,6 +34,9 @@ for (const pair of String(process.env.VK_MASTER_PEERS || '').split(',')) {
   if (login && peer) loginByPeer.set(peer, login.toLowerCase());
 }
 
+// Владелец, который сам тоже стрижёт: без имени мастера записи идут к нему (имя мастера, как в админке)
+const OWNER_MASTER = String(process.env.VK_OWNER_MASTER || '').trim().toLowerCase().replace(/ё/g, 'е').split(/\s+/)[0] || '';
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function call(method, params) {
@@ -72,7 +75,7 @@ const HELP = [
   '',
   '«свободно» или «свободно завтра» — свободное время.',
 ].join('\n');
-const HELP_OWNER = '\n\nВы записываете от имени владельца — первым словом укажите мастера: «Дил Иван 15:30». Записи, отмена и перенос — без имени мастера, по всем мастерам.';
+const HELP_OWNER = '\n\nВы владелец: «Иван 15:30» — запись к вам, «Дил Иван 15:30» — к другому мастеру, «Дил свободно» — его свободное время. «записи» показывает записи всех мастеров.';
 
 /* ---------- Разбор сообщения ---------- */
 
@@ -148,27 +151,55 @@ async function mastersList() {
   return (await admin.query('SELECT id, display_name FROM masters WHERE is_active ORDER BY id')).rows;
 }
 
+const norm = (w) => w.toLowerCase().replace(/ё/g, 'е');
+
 async function masterServices(masterId) {
   return (await admin.query(
-    `SELECT s.id, s.name FROM master_services ms
+    `SELECT s.id, s.name, s.price_rub AS price FROM master_services ms
        JOIN services s ON s.id = ms.service_id JOIN service_categories c ON c.id = s.category_id
       WHERE ms.master_id = $1 AND s.is_active ORDER BY c.sort_order, s.sort_order, s.id`, [masterId])).rows;
 }
 
-const norm = (w) => w.toLowerCase().replace(/ё/g, 'е');
+// Услуга по умолчанию: VK_DEFAULT_SERVICE (название, как в админке) или первая услуга мастера
+const DEFAULT_SERVICE = String(process.env.VK_DEFAULT_SERVICE || '').trim().toLowerCase().replace(/ё/g, 'е');
+function defaultService(services) {
+  return (DEFAULT_SERVICE && services.find((s) => norm(s.name) === DEFAULT_SERVICE)) || services[0];
+}
 
+const STOP = new Set(['и', 'с', 'со', 'а', 'на', 'в', 'плюс', '+', '-', '—']);
+const stemOf = (w) => norm(w).replace(/[^a-zа-я]/g, '').slice(0, 5);
+const partsOf = (name) => norm(name).split(/[^a-zа-я]+/).filter(Boolean);
+
+// Слова после времени → услуги. Сначала берём услугу, которая покрывает больше всего слов:
+// «стрижка борода» → «Стрижка + борода», «борода опасной» → «Оформление бороды опасной бритвой».
 function pickServices(words, services) {
-  if (!words.length) return { ids: services.length ? [services[0].id] : [], names: services.length ? [services[0].name] : [] };
-  const picked = [];
-  const unknown = [];
-  for (const w of words) {
-    const stem = norm(w).slice(0, Math.max(3, Math.min(5, w.length)));
-    if (stem.length < 3 || ['и', 'с', 'со', '+'].includes(norm(w))) continue;
-    const found = services.find((s) => norm(s.name).split(/[^a-zа-я]+/).some((part) => part.startsWith(stem)));
-    if (found) { if (!picked.includes(found)) picked.push(found); } else unknown.push(w);
+  if (!words.length) {
+    const d = defaultService(services);
+    return d ? { ids: [d.id], names: [d.name], total: d.price } : { ids: [], names: [], total: 0 };
   }
-  if (!picked.length) return { error: `Не нашёл услугу «${unknown.join(' ')}». Ваши услуги:\n` + services.map((s) => '• ' + s.name).join('\n') };
-  return { ids: picked.map((s) => s.id), names: picked.map((s) => s.name) };
+  let left = words.map((w, i) => ({ w, i, stem: stemOf(w) })).filter((x) => x.stem.length >= 3 && !STOP.has(norm(x.w)));
+  const picked = [];
+  for (;;) {
+    let best = null;
+    for (const sv of services) {
+      if (picked.includes(sv)) continue;
+      const parts = partsOf(sv.name);
+      const hits = left.filter((x) => parts.some((part) => part.startsWith(x.stem)));
+      if (!hits.length) continue;
+      const extra = parts.length - hits.length;          // меньше лишних слов в названии — точнее
+      if (!best || hits.length > best.hits.length || (hits.length === best.hits.length && extra < best.extra)) best = { sv, hits, extra };
+    }
+    if (!best) break;
+    picked.push(best.sv);
+    best.sv._at = Math.min(...best.hits.map((x) => x.i));
+    left = left.filter((x) => !best.hits.includes(x));
+  }
+  if (left.length || !picked.length) {
+    const unknown = left.map((x) => x.w).join(' ') || words.join(' ');
+    return { error: `Не нашёл услугу «${unknown}». Услуги мастера:\n` + services.map((x) => `• ${x.name} — ${x.price} ₽`).join('\n') };
+  }
+  picked.sort((a, b) => a._at - b._at);   // в том порядке, как написал мастер
+  return { ids: picked.map((x) => x.id), names: picked.map((x) => x.name), total: picked.reduce((n, x) => n + (Number(x.price) || 0), 0) };
 }
 
 async function freeSlots(staffId, masterId, date, serviceIds) {
@@ -331,10 +362,17 @@ async function handle(peer, text) {
   let master = who.kind === 'master' ? { id: who.master_id, display_name: who.display_name } : null;
   let body = t;
   if (!master) {
+    // Владелец: «Дил Иван 15:30» — к Дилу; «Иван 15:30» — к себе (VK_OWNER_MASTER), если он тоже мастер
+    const list = await mastersList();
+    const own = OWNER_MASTER ? list.find((m) => norm(m.display_name).split(/\s+/)[0] === OWNER_MASTER) : null;
     const first = norm(t.split(/\s+/)[0]);
-    master = (await mastersList()).find((m) => norm(m.display_name).split(/\s+/)[0] === first);
-    if (!master) return reply(peer, 'Первым словом укажите мастера: ' + (await mastersList()).map((m) => m.display_name).join(', ') + '.\nНапример: Дил Иван 15:30');
-    body = t.split(/\s+/).slice(1).join(' ');
+    const named = list.find((m) => norm(m.display_name).split(/\s+/)[0] === first);
+    const rest = t.split(/\s+/).slice(1).join(' ');
+    // «Усман 15:30» — это клиент по имени Усман, а не мастер: после имени мастера должно идти имя клиента
+    const restHasClient = /^свободн/i.test(rest) || !parse(rest, today).error && parse(rest, today).words.length > 0;
+    if (named && (restHasClient || !own)) { master = named; body = rest; }
+    else if (own) master = own;
+    else return reply(peer, 'Первым словом укажите мастера: ' + list.map((m) => m.display_name).join(', ') + '.\nНапример: Дил Иван 15:30');
   }
   const services = await masterServices(master.id);
   if (!services.length) return reply(peer, `У мастера ${master.display_name} нет активных услуг — добавьте их в админке.`);
@@ -343,9 +381,9 @@ async function handle(peer, text) {
   if (/^свободн/i.test(body)) {
     const p = parse(body.replace(/^свободн\S*/i, '') + ' 00:00', today);
     if (p.error) return reply(peer, p.error);
-    const slots = await freeSlots(who.staff_id, master.id, p.date, [services[0].id]);
+    const slots = await freeSlots(who.staff_id, master.id, p.date, [defaultService(services).id]);
     if (slots === null) return reply(peer, 'Не удалось получить свободное время. Попробуйте позже.');
-    return reply(peer, slots.length ? `Свободно ${ruDate(p.date)} (${services[0].name}):\n${slots.join(', ')}` : `На ${ruDate(p.date)} свободного времени нет.`);
+    return reply(peer, slots.length ? `Свободно ${ruDate(p.date)} (${defaultService(services).name}):\n${slots.join(', ')}` : `На ${ruDate(p.date)} свободного времени нет.`);
   }
 
   const p = parse(body, today);
@@ -372,6 +410,7 @@ async function handle(peer, text) {
       `✅ Записал: ${name}`,
       `📅 ${ruDate(p.date)}, ${p.time}`,
       `✂️ ${master.display_name} · ${sv.names.join(' + ')}`,
+      sv.total ? `💰 ${sv.total} ₽` : null,
       p.phone ? `📞 ${p.phone}` : null,
       `Номер записи: ${id}`,
     ].filter(Boolean).join('\n'));
