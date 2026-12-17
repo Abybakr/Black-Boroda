@@ -155,7 +155,7 @@ const norm = (w) => w.toLowerCase().replace(/ё/g, 'е');
 
 async function masterServices(masterId) {
   return (await admin.query(
-    `SELECT s.id, s.name, s.price_rub AS price FROM master_services ms
+    `SELECT s.id, s.name, coalesce(ms.price_rub, s.base_price_rub)::int AS price FROM master_services ms
        JOIN services s ON s.id = ms.service_id JOIN service_categories c ON c.id = s.category_id
       WHERE ms.master_id = $1 AND s.is_active ORDER BY c.sort_order, s.sort_order, s.id`, [masterId])).rows;
 }
