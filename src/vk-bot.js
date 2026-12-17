@@ -53,16 +53,26 @@ const reply = (peer, text) => call('messages.send', {
 }).catch((e) => console.error('VK-бот: не удалось ответить: ' + e.message));
 
 const HELP = [
-  'Чтобы записать клиента, напишите имя и время:',
+  'Записать клиента — имя и время:',
   '• Иван 15:30 — сегодня',
   '• Иван завтра 15:30',
   '• Иван 18.12 15:30 — на дату',
   '• Иван 15:30 борода — с услугой (без неё — основная услуга)',
   '• Иван 15:30 +79991234567 — с телефоном',
   '',
+  'Посмотреть записи:',
+  '• записи — на сегодня',
+  '• записи завтра / записи 18.12',
+  '',
+  'Отменить или перенести (номер — из списка записей):',
+  '• отмена 1234',
+  '• отмена 1234 клиент заболел — с причиной',
+  '• перенос 1234 17:00 — на другое время того же дня',
+  '• перенос 1234 завтра 17:00 / перенос 1234 18.12 17:00',
+  '',
   '«свободно» или «свободно завтра» — свободное время.',
 ].join('\n');
-const HELP_OWNER = '\n\nВы записываете от имени владельца — первым словом укажите мастера: «Дил Иван 15:30».';
+const HELP_OWNER = '\n\nВы записываете от имени владельца — первым словом укажите мастера: «Дил Иван 15:30». Записи, отмена и перенос — без имени мастера, по всем мастерам.';
 
 /* ---------- Разбор сообщения ---------- */
 
@@ -174,6 +184,132 @@ async function freeSlots(staffId, masterId, date, serviceIds) {
 const ruDate = (iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}`;
 const errText = (e) => (DB_CODES[e.code] ? DB_CODES[e.code][2] : HTTP_MESSAGES[e.code] || null);
 
+/* ---------- Список, отмена, перенос ---------- */
+
+const STATUS = { new: '🆕 не подтверждена', confirmed: '', completed: '✔️ выполнена', no_show: '⚠️ не пришёл' };
+const DATE_WORD = /(^|\s)(сегодня|завтра|послезавтра|\d{1,2}\.\d{1,2}(\.\d{2,4})?)(?=\s|$)/i;
+
+async function getBooking(id) {
+  const r = await admin.query(
+    `SELECT b.id::int AS id, b.master_id, m.display_name AS master, b.status::text AS status, b.comment,
+            to_char(b.starts_at AT TIME ZONE br.timezone, 'YYYY-MM-DD') AS date,
+            to_char(b.starts_at AT TIME ZONE br.timezone, 'HH24:MI') AS start,
+            coalesce(b.client_name, c.full_name) AS client, nullif(c.phone, '+70000000000') AS phone,
+            (SELECT array_agg(bs.service_id ORDER BY bs.position) FROM booking_services bs WHERE bs.booking_id = b.id) AS service_ids,
+            (SELECT string_agg(sv.name, ' + ' ORDER BY bs.position) FROM booking_services bs
+               JOIN services sv ON sv.id = bs.service_id WHERE bs.booking_id = b.id) AS services
+       FROM bookings b JOIN masters m ON m.id = b.master_id
+       JOIN branches br ON br.id = b.branch_id JOIN clients c ON c.id = b.client_id
+      WHERE b.id = $1`, [id]);
+  return r.rows[0] || null;
+}
+
+// Находит запись по номеру и проверяет, что этот сотрудник может её менять
+async function bookingFor(who, idText) {
+  const id = Number(idText);
+  if (!Number.isInteger(id) || id <= 0 || id > 2147483647) return { error: 'Напишите номер записи цифрами, например: отмена 1234. Номера — в списке «записи».' };
+  const b = await getBooking(id);
+  if (!b || (who.kind === 'master' && b.master_id !== who.master_id)) return { error: `Запись №${id} не найдена среди ваших записей.` };
+  if (b.status === 'cancelled') return { error: `Запись №${id} уже отменена.` };
+  if (b.status === 'completed' || b.status === 'no_show') return { error: `Запись №${id} уже закрыта (${STATUS[b.status].slice(3)}) — её нельзя изменить.` };
+  return { b };
+}
+
+const bookingLine = (b) => `№${b.id} · ${ruDate(b.date)} ${b.start} · ${b.client} · ${b.master} · ${b.services}`;
+
+// Сообщает об изменении владельцу и мастеру записи — всем, кроме того, кто сам её изменил
+async function notifyOthers(actorPeer, masterId, text) {
+  const peers = new Set(ownerPeers);
+  const r = await admin.query("SELECT lower(login::text) AS login FROM staff_users WHERE role = 'master' AND master_id = $1 AND is_active", [masterId]);
+  const logins = new Set(r.rows.map((x) => x.login));
+  for (const [peer, login] of loginByPeer) if (logins.has(login)) peers.add(peer);
+  peers.delete(actorPeer);
+  for (const p of peers) await reply(p, text);
+}
+
+async function listBookings(peer, who, rest, today) {
+  const p = parse(rest + ' 00:00', today);
+  if (p.error) return reply(peer, p.error);
+  const masterId = who.kind === 'master' ? who.master_id : null;
+  const { rows } = await admin.query(
+    `SELECT b.id::int AS id, b.status::text AS status, m.display_name AS master,
+            to_char(b.starts_at AT TIME ZONE br.timezone, 'HH24:MI') AS start,
+            to_char(b.ends_at AT TIME ZONE br.timezone, 'HH24:MI') AS "end",
+            coalesce(b.client_name, c.full_name) AS client, nullif(c.phone, '+70000000000') AS phone,
+            (SELECT string_agg(sv.name, ' + ' ORDER BY bs.position) FROM booking_services bs
+               JOIN services sv ON sv.id = bs.service_id WHERE bs.booking_id = b.id) AS services
+       FROM bookings b JOIN masters m ON m.id = b.master_id
+       JOIN branches br ON br.id = b.branch_id JOIN clients c ON c.id = b.client_id
+      WHERE (b.starts_at AT TIME ZONE br.timezone)::date = $1::date
+        AND b.status <> 'cancelled' AND ($2::int IS NULL OR b.master_id = $2::int)
+      ORDER BY m.display_name, b.starts_at`, [p.date, masterId]);
+  if (!rows.length) return reply(peer, `На ${ruDate(p.date)} записей нет.`);
+  const out = [`📋 Записи на ${ruDate(p.date)} — ${rows.length}:`];
+  let last = null;
+  for (const b of rows) {
+    if (who.kind === 'owner' && b.master !== last) { out.push('', `✂️ ${b.master}`); last = b.master; }
+    out.push(`№${b.id} · ${b.start}–${b.end} · ${b.client}${b.phone ? ' · ' + b.phone : ''}`);
+    out.push(`    ${b.services}${STATUS[b.status] ? ' · ' + STATUS[b.status] : ''}`);
+  }
+  out.push('', 'Отменить: отмена №  ·  перенести: перенос № 17:00');
+  let text = out.join('\n');
+  if (text.length > 3900) text = text.slice(0, 3900) + '\n… список не поместился — остальное в админке.';
+  return reply(peer, text);
+}
+
+async function cancelBooking(peer, who, rest) {
+  const m = rest.match(/^№?\s*(\d+)\s*(.*)$/);
+  if (!m) return reply(peer, 'Напишите номер записи, например: отмена 1234');
+  const f = await bookingFor(who, m[1]);
+  if (f.error) return reply(peer, f.error);
+  const b = f.b;
+  const reason = (m[2].trim() || (who.kind === 'master' ? 'Отменено мастером через VK' : 'Отменено через VK')).slice(0, 200);
+  try {
+    await asStaff({ staff_id: who.staff_id, role: 'admin' }, (c) => c.query('SELECT cancel_booking($1, $2)', [b.id, reason]));
+  } catch (e) {
+    const msg = errText(e);
+    if (!msg) console.error('VK-бот: ошибка отмены:', e.message);
+    return reply(peer, `❌ ${msg || 'Не получилось отменить из-за ошибки на сервере. Отмените через админку.'}`);
+  }
+  // уведомление об отмене владельцу и мастеру пришлёт src/vk.js — так же, как при отмене в админке
+  return reply(peer, `🗑 Отменил запись\n${bookingLine(b)}\nПричина: ${reason}`);
+}
+
+async function moveBooking(peer, who, rest, today) {
+  const m = rest.match(/^№?\s*(\d+)\s*(.*)$/);
+  if (!m) return reply(peer, 'Напишите номер записи и новое время, например: перенос 1234 17:00');
+  const f = await bookingFor(who, m[1]);
+  if (f.error) return reply(peer, f.error);
+  const b = f.b;
+  const p = parse(m[2], DATE_WORD.test(' ' + m[2] + ' ') ? today : b.date);
+  if (p.error) return reply(peer, p.error + '\nНапример: перенос 1234 17:00 или перенос 1234 завтра 17:00');
+  if (p.date < today) return reply(peer, 'Эта дата уже прошла.');
+  if (p.date === b.date && p.time === b.start) return reply(peer, `Запись №${b.id} и так стоит на ${ruDate(b.date)} ${b.start}.`);
+  try {
+    await asStaff({ staff_id: who.staff_id, role: 'admin' }, (c) => c.query(
+      'SELECT update_booking($1, $2, $3, $4, $5::date, $6::time, $7::int[], $8)',
+      [b.id, b.client, b.phone, b.master_id, p.date, p.time, b.service_ids, b.comment]));
+  } catch (e) {
+    const msg = errText(e);
+    if (!msg) {
+      console.error('VK-бот: ошибка переноса:', e.message);
+      return reply(peer, 'Не получилось перенести из-за ошибки на сервере. Перенесите через админку.');
+    }
+    let slots = null;
+    try {
+      const r = await asStaff({ staff_id: who.staff_id, role: 'admin' }, (c) => c.query(
+        'SELECT slot_label AS time FROM get_free_slots_for_edit($1, $2, $3::date, $4::int[])', [b.id, b.master_id, p.date, b.service_ids]));
+      slots = r.rows.map((x) => x.time);
+    } catch (ignore) { /* без подсказки */ }
+    const tail = slots && slots.length ? `\nСвободно ${ruDate(p.date)}: ${slots.join(', ')}` : (slots ? `\nНа ${ruDate(p.date)} свободного времени нет.` : '');
+    return reply(peer, `❌ ${msg}${tail}`);
+  }
+  const text = `🔁 Запись №${b.id} перенесена\nБыло: ${ruDate(b.date)} ${b.start}\nСтало: ${ruDate(p.date)} ${p.time}\n✂️ ${b.master} · ${b.services}`;
+  await reply(peer, `${text}\n👤 ${b.client}`);
+  // переносы не попадают в журнал статусов, поэтому сообщаем владельцу и мастеру сами (без данных клиента)
+  return notifyOthers(peer, b.master_id, text);
+}
+
 /* ---------- Обработка сообщения ---------- */
 
 async function handle(peer, text) {
@@ -183,6 +319,15 @@ async function handle(peer, text) {
   if (!t || /^(начать|привет|помощь|help|start|\?)$/i.test(t)) return reply(peer, HELP + (who.kind === 'owner' ? HELP_OWNER : ''));
 
   const today = await todayStr();
+  // «записи [дата]», «отмена №», «перенос № [дата] время» — для мастера только свои записи, для владельца все
+  let cmd = t.match(/^(записи|запись на|отмена|отменить|отмени|перенос|перенести|перенеси)(?:\s+|$)(.*)$/i);
+  if (cmd) {
+    const word = cmd[1].toLowerCase();
+    const rest = cmd[2].trim();
+    if (word === 'записи' || word === 'запись на') return listBookings(peer, who, rest, today);
+    if (word.startsWith('отмен')) return cancelBooking(peer, who, rest);
+    return moveBooking(peer, who, rest, today);
+  }
   let master = who.kind === 'master' ? { id: who.master_id, display_name: who.display_name } : null;
   let body = t;
   if (!master) {
